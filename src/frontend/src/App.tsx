@@ -12,6 +12,9 @@ import {
 } from './views/acceso_perfil_de_estudio_y_administraci_n_de_cuentas/ProtectedLayout';
 import AccesoRegisterPage from './views/acceso_perfil_de_estudio_y_administraci_n_de_cuentas/RegisterView';
 import AccesoSetupPage from './views/acceso_perfil_de_estudio_y_administraci_n_de_cuentas/SetupView';
+import MateriasApuntesBuscarPage from './views/materias_y_apuntes_de_estudio/BuscarApuntesView';
+import MateriasApuntesApuntesPage from './views/materias_y_apuntes_de_estudio/ApuntesView';
+import MateriasApuntesMateriasPage from './views/materias_y_apuntes_de_estudio/MateriasView';
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -33,6 +36,12 @@ function AppRoutes() {
       <Route element={<AccesoProtectedLayout />}>
         <Route path="/perfil" element={<AccesoPerfilPage />} />
         <Route path="/espacio" element={<AccesoEspacioPage />} />
+        <Route path="/materias" element={<MateriasApuntesMateriasPage />} />
+        <Route
+          path="/materias/:materiaId/apuntes"
+          element={<MateriasApuntesApuntesPage />}
+        />
+        <Route path="/apuntes/buscar" element={<MateriasApuntesBuscarPage />} />
         <Route
           path="/admin/cuentas"
           element={

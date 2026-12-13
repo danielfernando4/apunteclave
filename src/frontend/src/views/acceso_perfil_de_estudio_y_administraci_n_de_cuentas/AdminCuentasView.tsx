@@ -183,7 +183,12 @@ export default function AdminCuentasView() {
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Administración de cuentas</h1>
+            <h1
+              data-testid="admin-cuentas-title"
+              className="text-xl font-bold text-slate-900"
+            >
+              Administración de cuentas
+            </h1>
             <p className="text-sm text-slate-500">
               Revisá, aprobá, cancelá o eliminá cuentas de estudiante.
             </p>

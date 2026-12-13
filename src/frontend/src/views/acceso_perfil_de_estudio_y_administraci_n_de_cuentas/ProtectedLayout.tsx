@@ -2,8 +2,10 @@ import { useState, type ReactNode } from 'react';
 import {
   BookOpen,
   GraduationCap,
+  Library,
   Loader2,
   LogOut,
+  Search,
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
@@ -117,6 +119,14 @@ export function ProtectedLayout() {
             <NavLink to="/espacio" className={navLinkClass}>
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
               Espacio de estudio
+            </NavLink>
+            <NavLink to="/materias" className={navLinkClass}>
+              <Library className="h-4 w-4" aria-hidden="true" />
+              Materias
+            </NavLink>
+            <NavLink to="/apuntes/buscar" className={navLinkClass}>
+              <Search className="h-4 w-4" aria-hidden="true" />
+              Buscar apuntes
             </NavLink>
           </nav>
           <div className="flex items-center gap-3">

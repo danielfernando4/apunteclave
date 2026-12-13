@@ -8,6 +8,9 @@ from fastapi.responses import JSONResponse
 from backend.acceso_perfil_de_estudio_y_administraci_n_de_cuentas.routes import (
     router as acceso_perfil_de_estudio_y_administraci_n_de_cuentas_router,
 )
+from backend.materias_y_apuntes_de_estudio.routes import (
+    router as materias_y_apuntes_de_estudio_router,
+)
 
 app = FastAPI(title="ApunteClave")
 
@@ -29,15 +32,30 @@ _FIELD_LABELS = {
     "password_confirm": "confirmar contraseña",
     "education_level": "nivel educativo",
     "subjects": "materias de interés",
+    "name": "nombre de la materia",
+    "title": "título del apunte",
+    "content": "contenido del apunte",
+    "note_date": "fecha del apunte",
+}
+
+_FIELD_REQUIRED_MESSAGES = {
+    "name": "El nombre de la materia es obligatorio",
+    "title": "El título del apunte es obligatorio",
+    "content": "El contenido del apunte es obligatorio",
+    "note_date": "La fecha del apunte es obligatoria",
 }
 
 
 def _spanish_validation_message(field: str, error_type: str) -> str:
     label = _FIELD_LABELS.get(field, field.replace("_", " "))
-    if error_type == "missing":
-        return f"El campo '{label}' es obligatorio"
-    if error_type in {"string_too_short", "too_short", "list_type"}:
+    if error_type in {"missing", "string_too_short", "too_short", "list_type"}:
+        if field in _FIELD_REQUIRED_MESSAGES:
+            return _FIELD_REQUIRED_MESSAGES[field]
+        if error_type == "missing":
+            return f"El campo '{label}' es obligatorio"
         return f"El campo '{label}' no cumple la longitud mínima"
+    if error_type in {"date_from_datetime_parsing", "date_type"}:
+        return f"El campo '{label}' no es válido"
     return f"El campo '{label}' no es válido"
 
 
@@ -64,6 +82,12 @@ app.include_router(
     acceso_perfil_de_estudio_y_administraci_n_de_cuentas_router,
     prefix="/api/acceso_perfil_de_estudio_y_administraci_n_de_cuentas",
     tags=["Acceso, Perfil de Estudio y Administración de Cuentas"],
+)
+
+app.include_router(
+    materias_y_apuntes_de_estudio_router,
+    prefix="/api/materias_y_apuntes_de_estudio",
+    tags=["Materias y Apuntes de Estudio"],
 )
 
 

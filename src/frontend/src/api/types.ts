@@ -64,3 +64,33 @@ export interface StudySpace {
   created_at: string;
   items: SpaceItem[];
 }
+
+export interface Subject {
+  id: number;
+  owner_user_id: number;
+  name: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Note {
+  id: number;
+  subject_id: number;
+  owner_user_id: number;
+  title: string;
+  content: string;
+  note_date: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NoteListResponse {
+  items: Note[];
+  total: number;
+  message?: string | null;
+}
+
+export interface SubjectNotesCount {
+  count: number;
+  warning?: string | null;
+}
