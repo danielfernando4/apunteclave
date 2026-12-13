@@ -1,0 +1,16 @@
+.git/
+.github/
+.kosmo/
+.opencode/
+specs/
+src/frontend/
+src/backend/.venv/
+src/backend/tests/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+*.db
+*.sqlite*
+.env
+.env.*

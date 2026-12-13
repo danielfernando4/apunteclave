@@ -1,0 +1,40 @@
+# Blueprint de Render generado por KOSMO (NO modificar manualmente).
+# Los nombres de servicio son deterministas: {slug}-api / {slug}-web
+# -> URLs https://{slug}-api.onrender.com y https://{slug}-web.onrender.com
+# Modo SQLite embebido: permite desplegar múltiples proyectos en Render Free.
+# Nota: el almacenamiento del contenedor Web Service Free es efímero tras redeploys/reinicios.
+services:
+  - type: web
+    name: apunteclave-2e2938-2e293810ef10463e-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    autoDeployTrigger: commit
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:///./app.db
+      - key: BACKEND_CORS_ORIGINS
+        value: https://apunteclave-2e2938-2e293810ef10463e-web.onrender.com,http://localhost:5173,http://localhost:3000
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+  - type: web
+    name: apunteclave-2e2938-2e293810ef10463e-web
+    runtime: static
+    buildCommand: cd src/frontend && bun install && bun run build
+    staticPublishPath: ./src/frontend/dist
+    autoDeployTrigger: commit
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://apunteclave-2e2938-2e293810ef10463e-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: /api

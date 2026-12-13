@@ -1,0 +1,39 @@
+{
+  "specs": [
+    {
+      "id": "f43e11e9-3259-46ec-905d-b1343fedd5ac",
+      "name": "Acceso, Perfil de Estudio y Administración de Cuentas",
+      "position": 0,
+      "dependencies": [],
+      "implemented": true
+    },
+    {
+      "id": "7898b489-5417-42bb-8af5-b0c48f5d28d1",
+      "name": "Materias y Apuntes de Estudio",
+      "position": 1,
+      "dependencies": [
+        "f43e11e9-3259-46ec-905d-b1343fedd5ac"
+      ],
+      "implemented": false
+    },
+    {
+      "id": "9c41470f-5730-4dc9-878e-a920ea618ad3",
+      "name": "Conexión de la Clave de DeepSeek",
+      "position": 2,
+      "dependencies": [
+        "f43e11e9-3259-46ec-905d-b1343fedd5ac"
+      ],
+      "implemented": false
+    },
+    {
+      "id": "6ec04378-3644-43de-9fe0-fd74faeea812",
+      "name": "Generación de Material de Repaso con IA",
+      "position": 3,
+      "dependencies": [
+        "7898b489-5417-42bb-8af5-b0c48f5d28d1",
+        "9c41470f-5730-4dc9-878e-a920ea618ad3"
+      ],
+      "implemented": false
+    }
+  ]
+}
