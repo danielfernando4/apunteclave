@@ -86,7 +86,7 @@ export default function EspacioEstudioView() {
 
   return (
     <section data-testid="espacio-panel" className="mx-auto max-w-4xl">
-      <div className="mb-6 flex items-center gap-3">
+      <div className="mb-6 flex items-center gap-3" data-testid="espacio-estudio">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
           <GraduationCap className="h-6 w-6" aria-hidden="true" />
         </span>

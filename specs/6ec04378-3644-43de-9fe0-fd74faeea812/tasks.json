@@ -1,0 +1,330 @@
+[
+  {
+    "task_id": "TASK-01: Modelos SQLAlchemy del material de repaso",
+    "title": "Modelos SQLAlchemy del material de repaso",
+    "requirement_ids": [
+      "REQ-01",
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-06",
+      "REQ-07",
+      "REQ-08",
+      "REQ-10"
+    ],
+    "paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/models.py"
+    ],
+    "target_paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/models.py"
+    ],
+    "acceptance": "`python -c \"from backend.generaci_n_de_material_de_repaso_con_ia.models import ReviewMaterial, ReviewMaterialSource, ReviewMaterialAnswer\"` importa sin error y las tablas aparecen en `Base.metadata.tables`.",
+    "description": "Definir `ReviewMaterial` (`review_materials`: id PK, owner_user_id FK users.id, subject_id FK subjects.id, kind Enum{'guia','conceptos','cuestionario','tarjetas'}, status Enum{'en_revision','guardado'} default 'en_revision', payload JSON, source_note_ids JSON, created_at, updated_at, saved_at nullable, deleted_at nullable) y `ReviewMaterialSource` (`review_material_sources`: material_id FK, note_id FK, PK compuesta) y `ReviewMaterialAnswer` (`review_material_answers`: id PK, material_id FK, question_index, answer_text, created_at). Heredar de `backend.database.Base`, tipos portables (JSON, DateTime, Integer, String), índices en owner_user_id y status.",
+    "depends_on": "Ninguna"
+  },
+  {
+    "task_id": "TASK-02: Registro del módulo y utilidades de auditoría",
+    "title": "Registro del módulo y utilidades de auditoría",
+    "requirement_ids": [
+      "REQ-09",
+      "REQ-11"
+    ],
+    "paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/__init__.py"
+    ],
+    "target_paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/__init__.py"
+    ],
+    "acceptance": "`sanitize_error_message(\"fallo con sk-abc123xyz\", \"sk-abc123xyz\")` no contiene la subcadena de la clave.",
+    "description": "Crear `__init__.py` vacío que exponga el paquete. Añadir helper `sanitize_error_message(msg: str, api_key: str | None) -> str` que elimine cualquier aparición de la clave (o fragmentos de ≥6 chars) del mensaje antes de devolverlo en `detail`. No persistir la clave en ninguna tabla del módulo.",
+    "depends_on": "TASK-01"
+  },
+  {
+    "task_id": "TASK-03: Esquemas Pydantic v2 del módulo",
+    "title": "Esquemas Pydantic v2 del módulo",
+    "requirement_ids": [
+      "REQ-01",
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-06",
+      "REQ-07",
+      "REQ-08",
+      "REQ-10"
+    ],
+    "paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/schemas.py"
+    ],
+    "target_paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/schemas.py"
+    ],
+    "acceptance": "`GenerateRequest(note_ids=[], kind='guia')` lanza `ValidationError`; `MaterialOut` no declara ningún campo `api_key`/`key`.",
+    "description": "Definir `GenerateRequest` (note_ids: list[int] min_length=1, kind: Literal['guia','conceptos','cuestionario','tarjetas']), `MaterialOut` (id, kind, status, subject_id, source_note_ids, payload, created_at, saved_at), `MaterialListOut`, `SaveMaterialRequest` (material_id, subject_id, source_note_ids), `AnswerRequest` (question_index: int, answer_text: str), `AnswerOut`, `AvailableNoteOut` (id, subject_id, title, content_length). Todos con `model_config = ConfigDict(from_attributes=True)`. Nunca incluir campos de API key.",
+    "depends_on": "TASK-01"
+  },
+  {
+    "task_id": "TASK-04: Servicio de generación con DeepSeek (cliente inyectable)",
+    "title": "Servicio de generación con DeepSeek (cliente inyectable)",
+    "requirement_ids": [
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-09",
+      "REQ-11"
+    ],
+    "paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/services.py"
+    ],
+    "target_paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/services.py"
+    ],
+    "acceptance": "Con cliente fake que devuelve payload, `generate` crea fila `en_revision`; con cliente que lanza `httpx.ConnectError` devuelve 502 y no crea fila.",
+    "description": "Implementar `DeepSeekClient` (httpx con timeout 30s, método `generate(kind, text, api_key) -> dict`) y `MaterialService` con: `resolve_notes(db, user, note_ids)` (valida pertenencia → 403 si ajeno, 404 si inexistente, 422 si vacío), `aggregate_text(notes)` (mínimo 200 chars → 422 `\"El contenido no es suficiente...\"`), `load_credential(db, user)` (409 `\"No hay clave de DeepSeek configurada...\"` si falta o status != 'valida'), `generate(db, user, kind, note_ids)` que descifra la clave vía `conexi_n_de_la_clave_de_deepseek.services`, llama al cliente, mapea `httpx.HTTPError`→502 `\"La generación no pudo realizarse, reintente\"`, `401/403` del proveedor→422 `\"La clave no es aceptada por el proveedor\"`, y persiste `ReviewMaterial` con status `en_revision` + `ReviewMaterialSource`. Todos los `detail` pasan por `sanitize_error_message`.",
+    "depends_on": "TASK-02, TASK-03"
+  },
+  {
+    "task_id": "TASK-05: Router FastAPI con endpoints de generación y tarjetas",
+    "title": "Router FastAPI con endpoints de generación y tarjetas",
+    "requirement_ids": [
+      "REQ-01",
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-09",
+      "REQ-11"
+    ],
+    "paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/routes.py"
+    ],
+    "target_paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/routes.py"
+    ],
+    "acceptance": "`POST /generar` con `note_ids=[]` → 422; con apunte ajeno → 403; con clave ausente → 409; con cliente fake OK → 201 con `payload`.",
+    "description": "`APIRouter(prefix=\"/api/generaci_n_de_material_de_repaso_con_ia\", tags=[\"repaso-ia\"])` con dependencia `get_current_user` + guard `require_approved` (403 si status != 'aprobada'). Endpoints: `GET /apuntes-disponibles` (200, solo apuntes propios), `POST /generar` (201, body `GenerateRequest`, delega a `MaterialService.generate`), `POST /tarjetas` (201, atajo kind='tarjetas'), `GET /tarjetas` (200, lista material kind='tarjetas' propio). Códigos: 401 sin sesión, 403 cuenta no aprobada / apunte ajeno, 404 apunte inexistente, 409 sin clave, 422 validación/texto insuficiente/clave inválida, 502 fallo proveedor.",
+    "depends_on": "TASK-04"
+  },
+  {
+    "task_id": "TASK-06: Router — revisión, guardado, listado y eliminación",
+    "title": "Router — revisión, guardado, listado y eliminación",
+    "requirement_ids": [
+      "REQ-06",
+      "REQ-07",
+      "REQ-08",
+      "REQ-10"
+    ],
+    "paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/routes.py"
+    ],
+    "target_paths": [
+      "src/backend/backend/generaci_n_de_material_de_repaso_con_ia/routes.py"
+    ],
+    "acceptance": "`POST /material/{id}/guardar` sobre material ajeno → 403; sobre propio en_revision → 200 con `status='guardado'`; segundo guardado → 409.",
+    "description": "Añadir al mismo router: `GET /material/{id}` (200 propio, 403 ajeno antes de 404, 404 inexistente), `DELETE /material/{id}` (204 descarta en_revision o elimina guardado con `deleted_at`, 403/404), `POST /material/{id}/guardar` (200, status→'guardado', `saved_at=now`, 409 si ya guardado), `GET /material` (200 lista guardado propio), `GET /materiales` (200 lista propio), `GET /materiales/{id}` (200/403), `POST /materiales` (201 guarda material revisado vinculado a subject_id y source_note_ids), `DELETE /materiales/{id}` (204/403), `POST /materiales/{id}/respuestas` (201 registra `ReviewMaterialAnswer` sin calificar, 403 material ajeno). Filtro `owner_user_id == user.id` en todas las consultas.",
+    "depends_on": "TASK-05"
+  },
+  {
+    "task_id": "TASK-07: Registro del router en main.py",
+    "title": "Registro del router en main.py",
+    "requirement_ids": [
+      "REQ-10"
+    ],
+    "paths": [
+      "src/backend/backend/main.py"
+    ],
+    "target_paths": [
+      "src/backend/backend/main.py"
+    ],
+    "acceptance": "`GET /api/generaci_n_de_material_de_repaso_con_ia/apuntes-disponibles` sin sesión → 401; `GET /health` → 200.",
+    "description": "Importar `router` del módulo y `app.include_router(router)` exactamente una vez. Preservar `GET /health` y `CORSMiddleware`. No duplicar prefijos ni crear wrappers.",
+    "depends_on": "TASK-06"
+  },
+  {
+    "task_id": "TASK-08: Cliente API tipado del módulo",
+    "title": "Cliente API tipado del módulo",
+    "requirement_ids": [
+      "REQ-01",
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-06",
+      "REQ-07",
+      "REQ-08",
+      "REQ-09",
+      "REQ-10",
+      "REQ-11"
+    ],
+    "paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/moduleApi.ts"
+    ],
+    "target_paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/moduleApi.ts"
+    ],
+    "acceptance": "`tsc --noEmit` pasa; ninguna cadena `localhost` en el archivo.",
+    "description": "Funciones tipadas usando `apiRequest` de `@/api/client`: `listAvailableNotes()`, `generateMaterial(kind, noteIds)`, `generateCards(noteIds)`, `listCards()`, `getMaterial(id)`, `saveMaterial(id)`, `listSavedMaterials()`, `deleteMaterial(id)`, `submitAnswers(id, answers)`. Tipos `Material`, `MaterialKind`, `GenerationError` con `detail`. Prohibido `http://localhost` o puertos hardcodeados.",
+    "depends_on": "TASK-07"
+  },
+  {
+    "task_id": "TASK-09: Vista de generación y revisión de material",
+    "title": "Vista de generación y revisión de material",
+    "requirement_ids": [
+      "REQ-01",
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-06",
+      "REQ-09",
+      "REQ-11"
+    ],
+    "paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/GenerarMaterialView.tsx"
+    ],
+    "target_paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/GenerarMaterialView.tsx"
+    ],
+    "acceptance": "Seleccionar apuntes y pulsar `btn-generar-guia` muestra `material-preview`; sin selección muestra aviso; error 409 muestra `aviso-generacion` con enlace a clave.",
+    "description": "Selector de materia (`GET /materias`) y apuntes (`GET /materias/{id}/apuntes`) con checkboxes `data-testid=\"apunte-checkbox-{id}\"`. Botones `btn-generar-guia`, `btn-extraer-conceptos`, `btn-generar-cuestionario`, `btn-generar-tarjetas` (todos `data-testid`). Panel `material-preview`/`tarjetas-preview` con contenido generado. Panel `aviso-generacion` muestra `detail` del backend y enlace a `/perfil/clave-deepseek` cuando 409/422 de clave. Botones `btn-guardar` (POST guardar) y `btn-descartar` (DELETE). Mensaje `material-guardado-ok`. Sin apuntes seleccionados → mensaje visible \"Debe seleccionar al menos un apunte\". Nunca renderizar la API key.",
+    "depends_on": "TASK-08"
+  },
+  {
+    "task_id": "TASK-10: Vista de listado y detalle de material guardado",
+    "title": "Vista de listado y detalle de material guardado",
+    "requirement_ids": [
+      "REQ-04",
+      "REQ-05",
+      "REQ-07",
+      "REQ-08",
+      "REQ-10"
+    ],
+    "paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/MaterialRepasoView.tsx"
+    ],
+    "target_paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/MaterialRepasoView.tsx"
+    ],
+    "acceptance": "Listado muestra solo material del usuario; eliminar actualiza lista y muestra `material-eliminado-ok`; detalle de cuestionario permite enviar respuestas.",
+    "description": "Listado `material-list`/`material-guardado-list`/`tarjetas-list` (GET `/materiales`, `/material`, `/tarjetas`) con solo material propio. Botón `btn-eliminar` por fila (DELETE) y mensaje `material-eliminado-ok`. Vista detalle `material-detalle`/`material-contenido` (GET `/materiales/{id}`) con formulario de respuestas para cuestionarios (`POST /materiales/{id}/respuestas`, sin calificación). Confirmación `confirmacion-generacion` sin clave visible.",
+    "depends_on": "TASK-08"
+  },
+  {
+    "task_id": "TASK-11: Rutas y navegación en App.tsx",
+    "title": "Rutas y navegación en App.tsx",
+    "requirement_ids": [
+      "REQ-10"
+    ],
+    "paths": [
+      "src/frontend/src/App.tsx"
+    ],
+    "target_paths": [
+      "src/frontend/src/App.tsx"
+    ],
+    "acceptance": "Navegar a `/material-repaso/generar` autenticado renderiza el selector; sin sesión redirige a `/login`.",
+    "description": "Registrar rutas protegidas `/material-repaso` (MaterialRepasoView), `/material-repaso/generar` (GenerarMaterialView), `/material-repaso/:materialId` (detalle) dentro de `ProtectedLayout`. Añadir enlace \"Material de repaso\" en la navegación compartida. No duplicar rutas existentes.",
+    "depends_on": "TASK-09, TASK-10"
+  },
+  {
+    "task_id": "TASK-12: Tests backend de generación y avisos (REQ-01..05, REQ-09, REQ-11)",
+    "title": "Tests backend de generación y avisos (REQ-01..05, REQ-09, REQ-11)",
+    "requirement_ids": [
+      "REQ-01",
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-09",
+      "REQ-11"
+    ],
+    "paths": [
+      "src/backend/tests/test_repaso_generacion.py"
+    ],
+    "target_paths": [
+      "src/backend/tests/test_repaso_generacion.py"
+    ],
+    "acceptance": "`pytest src/backend/tests/test_repaso_generacion.py` pasa en verde.",
+    "description": "Con `TestClient` y SQLite aislado + fixtures de usuario aprobado/pendiente/cancelado/eliminado, materia y apuntes propios/ajenos, y `DeepSeekClient` fake inyectado. Implementar exactamente: `test_req_01_ac1_seleccion_valida_crea_material`, `test_req_01_ac2_solo_apuntes_propios`, `test_req_01_ac3_apunte_ajeno_403`, `test_req_01_ac4_apunte_inexistente_404`, `test_req_01_ac5_sin_apuntes_422`, `test_req_01_ac6_cuenta_pendiente_403`, `test_req_01_ac7_cuenta_cancelada_403`, `test_req_01_ac8_cuenta_eliminada_403`, `test_req_02_ac1_genera_guia_estructurada`, `test_req_02_ac2_revision_antes_guardar`, `test_req_02_ac3_texto_insuficiente_422`, `test_req_02_ac4_clave_invalida_409`, `test_req_02_ac5_fallo_proveedor_502`, `test_req_02_ac6_cuenta_pendiente_403`, `test_req_02_ac7_cuenta_cancelada_403`, `test_req_02_ac8_cuenta_eliminada_403`, `test_req_02_ac9_solo_apuntes_propios`, `test_req_03_ac1_extrae_conceptos_clave`, `test_req_03_ac2_revision_antes_guardar`, `test_req_03_ac3_texto_insuficiente_422`, `test_req_03_ac4_clave_invalida_409`, `test_req_03_ac5_fallo_proveedor_502`, `test_req_03_ac6_cuenta_pendiente_403`, `test_req_03_ac7_cuenta_cancelada_403`, `test_req_03_ac8_cuenta_eliminada_403`, `test_req_03_ac9_solo_apuntes_propios`, `test_req_04_ac1_genera_cuestionario`, `test_req_04_ac2_revision_antes_guardar`, `test_req_04_ac3_responde_sin_calificar`, `test_req_04_ac4_texto_insuficiente_422`, `test_req_04_ac5_clave_invalida_409`, `test_req_04_ac6_fallo_proveedor_502`, `test_req_04_ac7_cuenta_pendiente_403`, `test_req_04_ac8_cuenta_cancelada_403`, `test_req_04_ac9_cuenta_eliminada_403`, `test_req_04_ac10_solo_apuntes_propios`, `test_req_04_respuestas_material_ajeno_403`, `test_req_05_ac1_positive_generate_cards`, `test_req_05_ac2_preview_before_save`, `test_req_05_ac3_list_cards`, `test_req_05_ac4_insufficient_text_422`, `test_req_05_ac5_invalid_key_409`, `test_req_05_ac6_provider_failure_502`, `test_req_05_ac7_pending_account_403`, `test_req_05_ac8_cancelled_account_403`, `test_req_05_ac9_deleted_account_403`, `test_req_05_ac10_foreign_notes_rejected`, `test_req_09_ac1_sin_clave_409_sin_material`, `test_req_09_ac2_clave_invalida_422_sin_material`, `test_req_09_ac3_fallo_proveedor_502_sin_material`, `test_req_09_ac4_texto_insuficiente_422_sin_material`, `test_req_09_ac5_aviso_no_expone_clave`, `test_req_09_ac6_fallo_no_completa_generacion`, `test_req_09_401_sin_sesion`, `test_req_09_403_cuenta_pendiente`, `test_req_11_ac1_generacion_usa_clave_sin_exponerla`, `test_req_11_ac2_confirmacion_sin_clave`, `test_req_11_ac2_material_sin_clave`, `test_req_11_ac3_aviso_clave_invalida_sin_clave`, `test_req_11_ac3_aviso_sin_clave_configurada_sin_clave`, `test_req_11_ac4_respuestas_y_logs_sin_clave`. Cada positivo verifica status + body + fila persistida; cada negativo verifica código + ausencia de fila.",
+    "depends_on": "TASK-07"
+  },
+  {
+    "task_id": "TASK-13: Tests backend de revisión, guardado, eliminación y privacidad (REQ-06..08, REQ-10)",
+    "title": "Tests backend de revisión, guardado, eliminación y privacidad (REQ-06..08, REQ-10)",
+    "requirement_ids": [
+      "REQ-06",
+      "REQ-07",
+      "REQ-08",
+      "REQ-10"
+    ],
+    "paths": [
+      "src/backend/tests/test_repaso_material.py"
+    ],
+    "target_paths": [
+      "src/backend/tests/test_repaso_material.py"
+    ],
+    "acceptance": "`pytest src/backend/tests/test_repaso_material.py` pasa en verde.",
+    "description": "Implementar exactamente: `test_req_06_ac1_preview_available`, `test_req_06_ac2_review_persists_until_decision`, `test_req_06_ac3_discard_removes_material`, `test_req_06_ac4_foreign_material_403`, `test_req_06_ac5_pending_account_403`, `test_req_06_ac6_cancelled_account_403`, `test_req_06_ac7_deleted_account_403`, `test_req_06_ac8_owner_only_review`, `test_req_07_ac1_save_material_positive`, `test_req_07_ac2_save_confirmation`, `test_req_07_ac3_foreign_material_403`, `test_req_07_ac4_pending_account_403`, `test_req_07_ac5_cancelled_account_403`, `test_req_07_ac6_deleted_account_403`, `test_req_07_ac7_saved_material_listed`, `test_req_07_ac8_isolation_between_accounts`, `test_req_07_duplicate_save_409`, `test_req_08_ac1_delete_own_material_positive`, `test_req_08_ac2_foreign_material_403`, `test_req_08_ac3_missing_material_404`, `test_req_08_ac4_pending_account_403`, `test_req_08_ac5_cancelled_account_403`, `test_req_08_ac6_deleted_account_403`, `test_req_08_ac7_notes_untouched_after_delete`, `test_req_10_ac1_401_sin_sesion`, `test_req_10_ac2_403_cuenta_pendiente`, `test_req_10_ac2_403_cuenta_cancelada`, `test_req_10_ac2_403_cuenta_eliminada`, `test_req_10_ac3_lista_solo_propio`, `test_req_10_ac4_403_material_ajeno_get`, `test_req_10_ac4_403_material_ajeno_delete`, `test_req_10_ac4_403_guardar_apuntes_ajenos`, `test_req_10_ac5_vinculo_materia_apuntes`, `test_req_10_ac6_404_material_propio_inexistente`. Verificar 403 antes de 404 y que apuntes de origen permanecen intactos tras eliminar material.",
+    "depends_on": "TASK-07"
+  },
+  {
+    "task_id": "TASK-14: Tests frontend de generación, revisión y avisos",
+    "title": "Tests frontend de generación, revisión y avisos",
+    "requirement_ids": [
+      "REQ-01",
+      "REQ-02",
+      "REQ-03",
+      "REQ-04",
+      "REQ-05",
+      "REQ-06",
+      "REQ-09",
+      "REQ-11"
+    ],
+    "paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/__tests__/generacion.test.tsx"
+    ],
+    "target_paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/__tests__/generacion.test.tsx"
+    ],
+    "acceptance": "`bun run test` pasa en verde para este archivo.",
+    "description": "Vitest + Testing Library con `apiRequest` mockeado. Implementar: `test_ui_req_01_seleccion_flow`, `test_ui_req_02_guia_flow`, `test_ui_req_03_conceptos_flow`, `test_ui_req_04_cuestionario_flow`, `test_ui_req_05_generate_cards_flow`, `test_ui_req_06_review_discard_flow`, `test_ui_req_09_aviso_sin_clave`, `test_ui_req_09_aviso_clave_invalida`, `test_ui_req_09_aviso_fallo_proveedor`, `test_ui_req_09_aviso_texto_insuficiente`, `test_ui_req_11_confirmacion_sin_clave`, `test_ui_req_11_material_sin_clave`, `test_ui_req_11_aviso_sin_clave`. Usar `data-testid` estables; verificar que ningún texto renderizado contiene la clave.",
+    "depends_on": "TASK-09, TASK-11"
+  },
+  {
+    "task_id": "TASK-15: Tests frontend de listado, guardado y eliminación",
+    "title": "Tests frontend de listado, guardado y eliminación",
+    "requirement_ids": [
+      "REQ-07",
+      "REQ-08",
+      "REQ-10"
+    ],
+    "paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/__tests__/material.test.tsx"
+    ],
+    "target_paths": [
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/__tests__/material.test.tsx"
+    ],
+    "acceptance": "`bun run test` pasa en verde para este archivo.",
+    "description": "Implementar: `test_ui_req_07_save_material_flow`, `test_ui_req_08_delete_material_flow`, `test_ui_req_10_lista_solo_propio`, `test_ui_req_10_guardar_y_eliminar`. Verificar que el listado solo muestra material del usuario, que guardar muestra `material-guardado-ok` y eliminar muestra `material-eliminado-ok`.",
+    "depends_on": "TASK-10, TASK-11"
+  },
+  {
+    "task_id": "TASK-16: Verificación de build y tipos",
+    "title": "Verificación de build y tipos",
+    "requirement_ids": [
+      "REQ-10"
+    ],
+    "paths": [
+      "src/frontend",
+      "src/frontend/package.json",
+      "src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/"
+    ],
+    "target_paths": [
+      "src/frontend/package.json"
+    ],
+    "acceptance": "`tsc --noEmit` y `bun run build` terminan con código 0.",
+    "description": "Ejecutar `tsc --noEmit` y `bun run build` en `src/frontend`; corregir errores de tipos. Confirmar que no existen cadenas `localhost` ni puertos hardcodeados en `src/frontend/src/views/generaci_n_de_material_de_repaso_con_ia/`. No iniciar servidores en background.",
+    "depends_on": "TASK-14, TASK-15"
+  }
+]

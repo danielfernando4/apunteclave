@@ -8,6 +8,7 @@ import {
   LogOut,
   Search,
   ShieldCheck,
+  Sparkles,
   UserRound,
 } from 'lucide-react';
 import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
@@ -132,6 +133,14 @@ export function ProtectedLayout() {
             <NavLink to="/materias" className={navLinkClass}>
               <Library className="h-4 w-4" aria-hidden="true" />
               Materias
+            </NavLink>
+            <NavLink
+              to="/material-repaso"
+              className={navLinkClass}
+              data-testid="nav-material-repaso"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              Material de repaso
             </NavLink>
             <NavLink to="/apuntes/buscar" className={navLinkClass}>
               <Search className="h-4 w-4" aria-hidden="true" />

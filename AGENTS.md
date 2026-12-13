@@ -11,7 +11,7 @@
 - Generación de Material de Repaso con IA: ['7898b489-5417-42bb-8af5-b0c48f5d28d1', '9c41470f-5730-4dc9-878e-a920ea618ad3']
 
 ## Alcance por generación
-Cada run implementa UNA área funcional (spec) (ver specs/9c41470f-5730-4dc9-878e-a920ea618ad3/requirements.md) dentro de src/,
+Cada run implementa UNA área funcional (spec) (ver specs/6ec04378-3644-43de-9fe0-fd74faeea812/requirements.md) dentro de src/,
 consumiendo directamente los modelos de sus áreas upstream en 'src/backend/backend/<upstream_slug>/models.py'. No modificar módulos ajenos.
 - Arquitectura Canónica: Backend en src/backend/backend/<nombre_modulo>/ (se importa como `backend.<nombre_modulo>`).
 - Frontend en src/frontend/src/views/<nombre_modulo>/ y registro en App.tsx.

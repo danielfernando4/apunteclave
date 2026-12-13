@@ -11,6 +11,9 @@ from backend.acceso_perfil_de_estudio_y_administraci_n_de_cuentas.routes import 
 from backend.conexi_n_de_la_clave_de_deepseek.routes import (
     router as conexi_n_de_la_clave_de_deepseek_router,
 )
+from backend.generaci_n_de_material_de_repaso_con_ia.routes import (
+    router as generaci_n_de_material_de_repaso_con_ia_router,
+)
 from backend.materias_y_apuntes_de_estudio.routes import (
     router as materias_y_apuntes_de_estudio_router,
 )
@@ -99,6 +102,12 @@ app.include_router(
     conexi_n_de_la_clave_de_deepseek_router,
     prefix="/api/conexi_n_de_la_clave_de_deepseek",
     tags=["Conexión de la Clave de DeepSeek"],
+)
+
+app.include_router(
+    generaci_n_de_material_de_repaso_con_ia_router,
+    prefix="/api/generaci_n_de_material_de_repaso_con_ia",
+    tags=["Generación de Material de Repaso con IA"],
 )
 
 

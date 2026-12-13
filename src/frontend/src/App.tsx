@@ -16,6 +16,9 @@ import MateriasApuntesBuscarPage from './views/materias_y_apuntes_de_estudio/Bus
 import MateriasApuntesApuntesPage from './views/materias_y_apuntes_de_estudio/ApuntesView';
 import MateriasApuntesMateriasPage from './views/materias_y_apuntes_de_estudio/MateriasView';
 import ConexionDeepSeekKeyPage from './views/conexi_n_de_la_clave_de_deepseek/DeepSeekKeyView';
+import GenerarMaterialPage from './views/generaci_n_de_material_de_repaso_con_ia/GenerarMaterialView';
+import MaterialDetallePage from './views/generaci_n_de_material_de_repaso_con_ia/MaterialDetalleView';
+import MaterialRepasoPage from './views/generaci_n_de_material_de_repaso_con_ia/MaterialRepasoView';
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -46,6 +49,12 @@ function AppRoutes() {
         <Route
           path="/perfil/clave-deepseek"
           element={<ConexionDeepSeekKeyPage />}
+        />
+        <Route path="/material-repaso" element={<MaterialRepasoPage />} />
+        <Route path="/material-repaso/generar" element={<GenerarMaterialPage />} />
+        <Route
+          path="/material-repaso/:materialId"
+          element={<MaterialDetallePage />}
         />
         <Route
           path="/admin/cuentas"
