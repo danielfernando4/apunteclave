@@ -15,6 +15,7 @@ import AccesoSetupPage from './views/acceso_perfil_de_estudio_y_administraci_n_d
 import MateriasApuntesBuscarPage from './views/materias_y_apuntes_de_estudio/BuscarApuntesView';
 import MateriasApuntesApuntesPage from './views/materias_y_apuntes_de_estudio/ApuntesView';
 import MateriasApuntesMateriasPage from './views/materias_y_apuntes_de_estudio/MateriasView';
+import ConexionDeepSeekKeyPage from './views/conexi_n_de_la_clave_de_deepseek/DeepSeekKeyView';
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -42,6 +43,10 @@ function AppRoutes() {
           element={<MateriasApuntesApuntesPage />}
         />
         <Route path="/apuntes/buscar" element={<MateriasApuntesBuscarPage />} />
+        <Route
+          path="/perfil/clave-deepseek"
+          element={<ConexionDeepSeekKeyPage />}
+        />
         <Route
           path="/admin/cuentas"
           element={

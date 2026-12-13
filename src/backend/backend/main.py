@@ -8,6 +8,9 @@ from fastapi.responses import JSONResponse
 from backend.acceso_perfil_de_estudio_y_administraci_n_de_cuentas.routes import (
     router as acceso_perfil_de_estudio_y_administraci_n_de_cuentas_router,
 )
+from backend.conexi_n_de_la_clave_de_deepseek.routes import (
+    router as conexi_n_de_la_clave_de_deepseek_router,
+)
 from backend.materias_y_apuntes_de_estudio.routes import (
     router as materias_y_apuntes_de_estudio_router,
 )
@@ -36,6 +39,7 @@ _FIELD_LABELS = {
     "title": "título del apunte",
     "content": "contenido del apunte",
     "note_date": "fecha del apunte",
+    "api_key": "API key de DeepSeek",
 }
 
 _FIELD_REQUIRED_MESSAGES = {
@@ -43,6 +47,7 @@ _FIELD_REQUIRED_MESSAGES = {
     "title": "El título del apunte es obligatorio",
     "content": "El contenido del apunte es obligatorio",
     "note_date": "La fecha del apunte es obligatoria",
+    "api_key": "La clave es obligatoria",
 }
 
 
@@ -88,6 +93,12 @@ app.include_router(
     materias_y_apuntes_de_estudio_router,
     prefix="/api/materias_y_apuntes_de_estudio",
     tags=["Materias y Apuntes de Estudio"],
+)
+
+app.include_router(
+    conexi_n_de_la_clave_de_deepseek_router,
+    prefix="/api/conexi_n_de_la_clave_de_deepseek",
+    tags=["Conexión de la Clave de DeepSeek"],
 )
 
 

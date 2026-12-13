@@ -168,7 +168,7 @@ export default function RegisterView() {
         <form noValidate data-testid="register-form" onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="register-full-name" className={LABEL_CLASSES}>
-              Nombre
+              Nombre completo
             </label>
             <input
               id="register-full-name"
@@ -319,7 +319,7 @@ export default function RegisterView() {
             ) : (
               <UserPlus className="h-4 w-4" aria-hidden="true" />
             )}
-            Solicitar cuenta
+            Solicitar acceso
           </button>
         </form>
 

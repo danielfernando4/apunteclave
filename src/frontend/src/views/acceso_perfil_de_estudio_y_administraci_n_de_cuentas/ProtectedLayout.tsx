@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   BookOpen,
   GraduationCap,
+  KeyRound,
   Library,
   Loader2,
   LogOut,
@@ -115,6 +116,14 @@ export function ProtectedLayout() {
             <NavLink to="/perfil" className={navLinkClass}>
               <UserRound className="h-4 w-4" aria-hidden="true" />
               Mi perfil
+            </NavLink>
+            <NavLink
+              to="/perfil/clave-deepseek"
+              className={navLinkClass}
+              data-testid="nav-deepseek-key"
+            >
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+              Clave DeepSeek
             </NavLink>
             <NavLink to="/espacio" className={navLinkClass}>
               <GraduationCap className="h-4 w-4" aria-hidden="true" />

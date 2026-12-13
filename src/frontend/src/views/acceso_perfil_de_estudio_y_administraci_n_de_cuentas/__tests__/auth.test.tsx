@@ -112,7 +112,7 @@ describe('flujos de autenticación', () => {
     });
     renderWithAuth(setupRoutes(), '/setup');
     await screen.findByTestId('setup-form');
-    await user.type(screen.getByLabelText('Nombre'), 'Administrador Principal');
+    await user.type(screen.getByLabelText('Nombre completo'), 'Administrador Principal');
     await user.type(screen.getByLabelText('Correo electrónico'), 'admin@example.com');
     await user.type(screen.getByLabelText('Contraseña'), 'AdminSegura2024');
     await user.type(screen.getByLabelText('Confirmar contraseña'), 'AdminSegura2024');
@@ -142,7 +142,7 @@ describe('flujos de autenticación', () => {
     });
     renderWithAuth(setupRoutes(), '/setup');
     await screen.findByTestId('setup-form');
-    await user.type(screen.getByLabelText('Nombre'), 'Admin');
+    await user.type(screen.getByLabelText('Nombre completo'), 'Admin');
     await user.type(screen.getByLabelText('Correo electrónico'), 'admin@example.com');
     await user.type(screen.getByLabelText('Contraseña'), 'AdminSegura2024');
     await user.type(screen.getByLabelText('Confirmar contraseña'), 'AdminSegura2024');
@@ -155,13 +155,13 @@ describe('flujos de autenticación', () => {
   it('test_ui_req_02_register_flow', async () => {
     const user = userEvent.setup();
     const fillRegister = async () => {
-      await user.type(screen.getByLabelText('Nombre'), 'Estudiante Uno');
+      await user.type(screen.getByLabelText('Nombre completo'), 'Estudiante Uno');
       await user.type(screen.getByLabelText('Correo electrónico'), 'estudiante1@example.com');
       await user.type(screen.getByLabelText('Contraseña'), 'Estudio2024');
       await user.type(screen.getByLabelText('Confirmar contraseña'), 'Estudio2024');
       await user.type(screen.getByLabelText('Nivel educativo'), 'Secundaria');
       await user.type(screen.getByLabelText('Materias de interés'), 'Matemáticas, Historia');
-      await user.click(screen.getByRole('button', { name: 'Solicitar cuenta' }));
+      await user.click(screen.getByRole('button', { name: 'Solicitar acceso' }));
     };
 
     apiMock.mockImplementation(async () => ({ id: 2 }) as never);

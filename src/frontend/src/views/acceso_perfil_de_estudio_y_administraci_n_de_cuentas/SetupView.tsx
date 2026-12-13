@@ -195,7 +195,7 @@ export default function SetupView() {
 
             <div>
               <label htmlFor="setup-full-name" className={LABEL_CLASSES}>
-                Nombre
+                Nombre completo
               </label>
               <input
                 id="setup-full-name"
